@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAZAR JOB | Global Jobs</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f6fa;
+ color:#172b45;
+}
+header{
+ background:#14243a;
+ color:white;
+ padding:20px;
+}
+nav{
+ max-width:900px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:bold}
+select,button,input{
+ padding:12px;
+ border-radius:8px;
+ border:1px solid #ddd;
+ font-size:15px;
+}
+.hero{
+ background:#14243a;
+ color:white;
+ text-align:center;
+ padding:45px 18px;
+}
+.hero h1{font-size:32px}
+.search{
+ max-width:600px;
+ margin:25px auto 0;
+ display:flex;
+ gap:8px;
+}
+.search input{flex:1;min-width:0}
+button{
+ background:#2674c8;
+ color:white;
+ border:0;
+ cursor:pointer;
+}
+main{
+ max-width:850px;
+ margin:30px auto;
+ padding:0 15px;
+}
+.job{
+ background:white;
+ padding:18px;
+ margin:15px 0;
+ border-radius:12px;
+ box-shadow:0 2px 9px #0000000c;
+}
+.job h3{margin-top:0}
+.tag{
+ display:inline-block;
+ background:#e8f1fc;
+ color:#2364a6;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:12px;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#68788b;
+}
+@media(max-width:500px){
+ .search{flex-direction:column}
+ .hero h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">NAZAR JOB</div>
+<select id="lang" onchange="changeLang()">
+<option value="uz">O'zbekcha</option>
+<option value="ru">Русский</option>
+</select>
+</nav>
+</header>
+
+<section class="hero">
+<h1 id="title">O'z ishingizni toping!</h1>
+<p id="subtitle">O'zbekiston va Rossiya bo'ylab ish imkoniyatlari</p>
+
+<div class="search">
+<input id="search" placeholder="Kasb yoki ish nomini yozing">
+<button onclick="findJobs()" id="searchBtn">Qidirish</button>
+</div>
+</section>
+
+<main>
+<h2 id="jobsTitle">Yangi vakansiyalar</h2>
+<div id="jobs"></div>
+</main>
+
+<footer>
+© 2026 NAZAR GROUP — NAZAR JOB
+</footer>
+
+<script>
+const data = [
+{
+uz:["Ombor ishchisi","Moskva, Rossiya","Tajriba talab qilinmaydi"],
+ru:["Работник склада","Москва, Россия","Опыт не требуется"]
+},
+{
+uz:["Dasturchi yordamchisi","Toshkent, O'zbekiston","Boshlang'ich bilim"],
+ru:["Помощник программиста","Ташкент, Узбекистан","Начальные знания"]
+},
+{
+uz:["Savdo menejeri","Samarqand, O'zbekiston","Muloqot qobiliyati"],
+ru:["Менеджер по продажам","Самарканд, Узбекистан","Навыки общения"]
+}
+];
+
+let language="uz";
+
+function renderJobs(list=data){
+ const container=document.getElementById("jobs");
+ container.innerHTML="";
+ list.forEach(job=>{
+  const item=job[language];
+  container.innerHTML+=`
+   <div class="job">
+    <h3>${item[0]}</h3>
+    <p>📍 ${item[1]}</p>
+    <span class="tag">${item[2]}</span>
+   </div>`;
+ });
+}
+
+function findJobs(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const filtered=data.filter(job=>
+  job[language].join(" ").toLowerCase().includes(query)
+ );
+ renderJobs(filtered);
+}
+
+function changeLang(){
+ language=document.getElementById("lang").value;
+ const ru=language==="ru";
+ document.getElementById("title").textContent=
+ ru?"Найдите свою работу!":"O'z ishingizni toping!";
+ document.getElementById("subtitle").textContent=
+ ru?"Вакансии в Узбекистане и России":
+ "O'zbekiston va Rossiya bo'ylab ish imkoniyatlari";
+ document.getElementById("search").placeholder=
+ ru?"Введите профессию или название работы":
+ "Kasb yoki ish nomini yozing";
+ document.getElementById("searchBtn").textContent=
+ ru?"Поиск":"Qidirish";
+ document.getElementById("jobsTitle").textContent=
+ ru?"Новые вакансии":"Yangi vakansiyalar";
+ findJobs();
+}
+
+renderJobs();
+</script>
+
+</body>
+</html>
