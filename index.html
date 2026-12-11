@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAZAR JOB | Global Jobs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b45}
+header{background:#14243a;color:white;padding:17px}
+nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold}
+select,input,textarea{padding:12px;border:1px solid #ccd4df;border-radius:8px;font-size:15px;width:100%}
+button{padding:12px 17px;border:0;border-radius:8px;background:#2674c8;color:white;font-size:15px;cursor:pointer}
+button.secondary{background:#52647a}
+button.danger{background:#b83d3d}
+.hero{background:#14243a;color:white;text-align:center;padding:35px 15px}
+.hero h1{font-size:30px}
+main{max-width:850px;margin:25px auto;padding:0 15px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.job{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 9px #0000000c}
+.job h3{margin-top:0}
+.tag{display:inline-block;background:#e8f1fc;color:#2364a6;padding:6px 10px;border-radius:20px;font-size:12px;margin:3px}
+.job button{margin-top:12px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:20px}
+.panel{background:white;max-width:520px;margin:30px auto;padding:22px;border-radius:14px}
+.panel input,.panel textarea,.panel select{margin:7px 0 12px}
+.panel h2{margin-top:0}
+.close{float:right;background:#52647a}
+.note{font-size:13px;color:#68788b;line-height:1.5}
+footer{text-align:center;padding:25px;color:#68788b}
+@media(max-width:500px){
+ .filters{grid-template-columns:1fr}
+ .hero h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">NAZAR JOB</div>
+<select id="lang" style="width:125px" onchange="changeLang()">
+<option value="uz">O'zbekcha</option>
+<option value="ru">Русский</option>
+</select>
+</nav>
+</header>
+
+<section class="hero">
+<h1 id="title">O'z ishingizni toping!</h1>
+<p id="subtitle">O'zbekiston va Rossiya bo'ylab ish imkoniyatlari</p>
+</section>
+
+<main>
+<div class="actions">
+<button onclick="openEmployer()" id="employerBtn">+ Vakansiya joylashtirish</button>
+</div>
+
+<h2 id="searchTitle">Ish qidirish</h2>
+<input id="search" placeholder="Kasb yoki ish nomi" oninput="renderJobs()">
+
+<div class="filters">
+<select id="country" onchange="updateCities();renderJobs()">
+<option value="">Barcha davlatlar</option>
+<option value="uz">O'zbekiston</option>
+<option value="ru">Rossiya</option>
+</select>
+<select id="city" onchange="renderJobs()">
+<option value="">Barcha shaharlar</option>
+</select>
+</div>
+
+<h2 id="jobsTitle">Yangi vakansiyalar</h2>
+<div id="jobs"></div>
+<p id="empty" style="display:none">Vakansiya topilmadi.</p>
+</main>
+
+<div class="modal" id="detailModal">
+<div class="panel">
+<button class="close" onclick="closeModal('detailModal')">✕</button>
+<div id="detailContent"></div>
+</div>
+</div>
+
+<div class="modal" id="employerModal">
+<div class="panel">
+<button class="close" onclick="closeModal('employerModal')">✕</button>
+<h2 id="employerTitle">Yangi vakansiya</h2>
+<form id="jobForm">
+<label id="companyLabel">Kompaniya nomi</label>
+<input id="company" required maxlength="80">
+<label id="positionLabel">Kasb yoki lavozim</label>
+<input id="position" required maxlength="100">
+<label id="countryLabel">Davlat</label>
+<select id="newCountry" required onchange="newCityOptions()">
+<option value="uz">O'zbekiston</option>
+<option value="ru">Rossiya</option>
+</select>
+<label id="cityLabel">Shahar</label>
+<select id="newCity"></select>
+<label id="salaryLabel">Ойлик маош</label>
+<input id="salary" maxlength="50" placeholder="Masalan: 500 000 rubl">
+<label id="descriptionLabel">Ish haqida ma'lumot</label>
+<textarea id="description" rows="4" required maxlength="1000"></textarea>
+<button type="submit" id="publishBtn">Joylashtirish</button>
+</form>
+<p class="note" id="employerNote">Namuna rejimi: e'lon faqat ushbu qurilmada saqlanadi. Hozircha ommaviy e'lon emas.</p>
+</div>
+</div>
+
+<div class="modal" id="applyModal">
+<div class="panel">
+<button class="close" onclick="closeModal('applyModal')">✕</button>
+<h2 id="applyTitle">Ishga ariza berish</h2>
+<form id="applyForm">
+<label id="nameLabel">Ismingiz</label>
+<input id="applicant" required maxlength="80">
+<label id="phoneLabel">Telefon raqamingiz</label>
+<input id="phone" type="tel" required maxlength="25">
+<label id="messageLabel">Қўшимча маълумот</label>
+<textarea id="message" rows="3" maxlength="500"></textarea>
+<button type="submit" id="sendBtn">Ariza yuborish</button>
+</form>
+<p class="note" id="applyNote">Namuna rejimi: ariza serverga yuborilmaydi.</p>
+</div>
+</div>
+
+<footer>© 2026 NAZAR GROUP — NAZAR JOB</footer>
+
+<script>
+const seedJobs=[
+{id:1,company:"NAZAR Demo",position:"Ombor ishchisi",country:"ru",city:"Moskva",salary:"Kelishiladi",description:"Omborda ishlash uchun xodim kerak. Tajriba talab qilinmaydi.",demo:true},
+{id:2,company:"NAZAR Demo",position:"Dasturchi yordamchisi",country:"uz",city:"Toshkent",salary:"Kelishiladi",description:"Boshlang'ich IT bilimiga ega nomzod kerak.",demo:true},
+{id:3,company:"NAZAR Demo",position:"Savdo menejeri",country:"uz",city:"Samarqand",salary:"Kelishiladi",description:"Mijozlar bilan ishlash va savdo bo'yicha mutaxassis kerak.",demo:true}
+];
+
+let jobs=[];
+let language="uz";
+let selectedJob=null;
+
+try{
+jobs=JSON.parse(localStorage.getItem("nazarJobs"))||seedJobs;
+}catch(e){jobs=seedJobs;}
+
+const cities={
+uz:["Toshkent","Samarqand","Buxoro","Andijon","Farg'ona"],
+ru:["Moskva","Sankt-Peterburg","Qozon","Yekaterinburg","Novosibirsk"]
+};
+
+function saveJobs(){
+try{localStorage.setItem("nazarJobs",JSON.stringify(jobs));}
+catch(e){alert("Saqlash imkoni bo'lmadi.");}
+}
+
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function countryName(c){
+if(language==="ru")return c==="ru"?"Россия":"Узбекистан";
+return c==="ru"?"Rossiya":"O'zbekiston";
+}
+
+function renderJobs(){
+const q=document.getElementById("search").value.toLowerCase();
+const country=document.getElementById("country").value;
+const city=document.getElementById("city").value;
+const filtered=jobs.filter(j=>
+(!q||(j.position+" "+j.company+" "+j.city).toLowerCase().includes(q))&&
+(!country||j.country===country)&&
+(!city||j.city===city)
+);
+document.getElementById("jobs").innerHTML=filtered.map(j=>`
+<div class="job">
+<h3>${esc(j.position)}</h3>
+<p>🏢 ${esc(j.company)}</p>
+<p>📍 ${esc(j.city)}, ${countryName(j.country)}</p>
+<p>💰 ${esc(j.salary)}</p>
+<span class="tag">${j.demo?"DEMO":"Mahalliy e'lon"}</span>
+<br>
+<button onclick="showDetail(${Number(j.id)})">${language==="ru"?"Подробнее":"Batafsil"}</button>
+</div>`).join("");
+document.getElementById("empty").style.display=filtered.length?"none":"block";
+}
+
+function updateCities(){
+const c=document.getElementById("country").value;
+const list=c?cities[c]:[];
+document.getElementById("city").innerHTML=
+`<option value="">${language==="ru"?"Все города":"Barcha shaharlar"}</option>`+
+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+}
+
+function newCityOptions(){
+const c=document.getElementById("newCountry").value;
+document.getElementById("newCity").innerHTML=
+cities[c].map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+}
+
+function showDetail(id){
+selectedJob=jobs.find(j=>j.id===id);
+if(!selectedJob)return;
+const j=selectedJob;
+document.getElementById("detailContent").innerHTML=`
+<h2>${esc(j.position)}</h2>
+<p><b>${language==="ru"?"Компания":"Kompaniya"}:</b> ${esc(j.company)}</p>
+<p><b>${language==="ru"?"Место":"Manzil"}:</b> ${esc(j.city)}, ${countryName(j.country)}</p>
+<p><b>${language==="ru"?"Зарплата":"Maosh"}:</b> ${esc(j.salary)}</p>
+<p>${esc(j.description)}</p>
+<p class="note">${j.demo?"Bu namunaviy vakansiya.":"Mahalliy test e'loni."}</p>
+<button onclick="openApply()">${language==="ru"?"Откликнуться":"Ishga ariza berish"}</button>`;
+document.getElementById("detailModal").style.display="block";
+}
+
+function openEmployer(){
+document.getElementById("employerModal").style.display="block";
+}
+
+function openApply(){
+if(!selectedJob)return;
+document.getElementById("detailModal").style.display="none";
+document.getElementById("applyModal").style.display="block";
+}
+
+function closeModal(id){
+document.getElementById(id).style.display="none";
+}
+
+document.getElementById("jobForm").addEventListener("submit",e=>{
+e.preventDefault();
+const job={
+id:Date.now(),
+company:document.getElementById("company").value.trim(),
+position:document.getElementById("position").value.trim(),
+country:document.getElementById("newCountry").value,
+city:document.getElementById("newCity").value,
+salary:document.getElementById("salary").value.trim()||"Kelishiladi",
+description:document.getElementById("description").value.trim(),
+demo:false
+};
+if(!job.company||!job.position||!job.description)return;
+jobs.unshift(job);
+saveJobs();
+e.target.reset();
+newCityOptions();
+closeModal("employerModal");
+renderJobs();
+alert(language==="ru"?"Объявление сохранено только на этом устройстве.":"E'lon faqat shu qurilmada saqlandi.");
+});
+
+document.getElementById("applyForm").addEventListener("submit",e=>{
+e.preventDefault();
+alert(language==="ru"?
+"Это демонстрационная версия. Заявка не отправлена работодателю.":
+"Bu sinov versiyasi. Ariza ish beruvchiga yuborilmadi.");
+e.target.reset();
+closeModal("applyModal");
+});
+
+function changeLang(){
+language=document.getElementById("lang").value;
+const ru=language==="ru";
+document.getElementById("title").textContent=ru?"Найдите свою работу!":"O'z ishingizni toping!";
+document.getElementById("subtitle").textContent=ru?"Вакансии в Узбекистане и России":"O'zbekiston va Rossiya bo'ylab ish imkoniyatlari";
+document.getElementById("searchTitle").textContent=ru?"Поиск работы":"Ish qidirish";
+document.getElementById("search").placeholder=ru?"Профессия или название работы":"Kasb yoki ish nomi";
+document.getElementById("jobsTitle").textContent=ru?"Новые вакансии":"Yangi vakansiyalar";
+document.getElementById("employerBtn").textContent=ru?"+ Разместить вакансию":"+ Vakansiya joylashtirish";
+document.getElementById("employerTitle").textContent=ru?"Новая вакансия":"Yangi vakansiya";
+document.getElementById("companyLabel").textContent=ru?"Название компании":"Kompaniya nomi";
+document.getElementById("positionLabel").textContent=ru?"Должность":"Kasb yoki lavozim";
+document.getElementById("countryLabel").textContent=ru?"Страна":"Davlat";
+document.getElementById("cityLabel").textContent=ru?"Город":"Shahar";
+document.getElementById("salaryLabel").textContent=ru?"Зарплата":"Oylik maosh";
+document.getElementById("descriptionLabel").textContent=ru?"Описание работы":"Ish haqida ma'lumot";
+document.getElementById("publishBtn").textContent=ru?"Опубликовать":"Joylashtirish";
+document.getElementById("employerNote").textContent=ru?"Демонстрационный режим: объявление хранится только на этом устройстве.":"Namuna rejimi: e'lon faqat ushbu qurilmada saqlanadi.";
+document.getElementById("applyTitle").textContent=ru?"Отклик на вакансию":"Ishga ariza berish";
+document.getElementById("nameLabel").textContent=ru?"Ваше имя":"Ismingiz";
+document.getElementById("phoneLabel").textContent=ru?"Ваш телефон":"Telefon raqamingiz";
+document.getElementById("messageLabel").textContent=ru?"Дополнительная информация":"Qo'shimcha ma'lumot";
+document.getElementById("sendBtn").textContent=ru?"Отправить":"Ariza yuborish";
+document.getElementById("applyNote").textContent=ru?"Демонстрационный режим: заявка не отправляется на сервер.":"Namuna rejimi: ariza serverga yuborilmaydi.";
+document.getElementById("empty").textContent=ru?"Вакансии не найдены.":"Vakansiya topilmadi.";
+updateCities();
+newCityOptions();
+renderJobs();
+}
+
+newCityOptions();
+renderJobs();
+</script>
+</body>
+</html>
